@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="HvMConsole/HvMConsole.csproj" />
+  <Project Path="HvMEntities/HvMEntities.csproj" />
 </Solution>
