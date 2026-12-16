@@ -4,8 +4,9 @@ namespace HvMEntities;
 
 public abstract class Equipment
 {
-    protected EquipmentRarity rarity { get; set;}
-    public EquipmentType type { get; set;}
+    protected EquipmentRarity Rarity { get; set;}
+    public EquipmentType Type { get; set;}
+    public int Defense { get; set; }
 
 }
 
@@ -35,24 +36,22 @@ public enum EquipmentRarity
 
 public class Weapon : Equipment
 {
-    public int damage { get; set;}
+    public int Damage { get; set;}
 
     public Weapon(int damage, EquipmentRarity rarity)
     {
-        this.damage = damage;
-        this.rarity = rarity;
-        this.type = EquipmentType.Weapon;
+        this.Damage = damage;
+        this.Rarity = rarity;
+        this.Type = EquipmentType.Weapon;
     }
 }
 
 public class Armor : Equipment
 {
-    private int defense { get; set;}
-    
-    public Armor(int defense, EquipmentRarity rarity)
+    public Armor(int defense, EquipmentRarity rarity, EquipmentType type = EquipmentType.Armor)
     {
-        this.defense = defense;
-        this.rarity = rarity;
-        this.type = EquipmentType.Armor;
+        this.Defense = defense;
+        this.Rarity = rarity;
+        this.Type = type;
     }
 }
