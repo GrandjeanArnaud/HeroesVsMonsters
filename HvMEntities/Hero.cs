@@ -9,26 +9,25 @@ public enum HeroRace
 
 public class Hero : Entity<HeroRace>
 {
+    private readonly List<Equipment> _equippedEquipments = new();
+    private readonly List<Equipment> _unequippedEquipments = new();
+
     public Hero(string name, int strength, int endurance, HeroRace race, Tuple<int, int> position)
+        : base(name, race, position)
     {
-        this.Name = name;
-        this.Strength = strength;
-        this.Endurance = endurance;
-        this.Race = race;
-        this.Position = position;
-        this.PV = endurance * 4;
-        this.IsHero = true;
-        this.Equipments = new List<Equipment>();
-        this.NotUsedEquipments = new List<Equipment>();
+        ValidateStats(strength, endurance);
+        Strength = strength;
+        Endurance = endurance;
+        PV = checked(Endurance * 4);
     }
 
-    private List<Equipment> Equipments { get; set; }
-    private List<Equipment> NotUsedEquipments { get; set; }
+    public IReadOnlyList<Equipment> EquippedEquipments => _equippedEquipments.AsReadOnly();
+    public IReadOnlyList<Equipment> UnequippedEquipments => _unequippedEquipments.AsReadOnly();
 
     public int GetFullStrength()
     {
         int totalStrength = Strength;
-        foreach (var equipment in Equipments)
+        foreach (var equipment in _equippedEquipments)
         {
             if (equipment is Weapon weapon)
             {
@@ -41,7 +40,7 @@ public class Hero : Entity<HeroRace>
     public int GetFullEndurance()
     {
         int totalEndurance = Endurance;
-        foreach (var equipment in Equipments)
+        foreach (var equipment in _equippedEquipments)
         {
             if (equipment is not Weapon)
             {
@@ -53,9 +52,10 @@ public class Hero : Entity<HeroRace>
 
     public void Equip(Equipment equipment)
     {
-        if (Equipments.Contains(equipment))
+        ArgumentNullException.ThrowIfNull(equipment);
+
+        if (_equippedEquipments.Contains(equipment))
         {
-            NotUsedEquipments.Add(equipment);
             Console.WriteLine($"Same {equipment.Type} is already equipped.");
             return;
         }
@@ -65,8 +65,8 @@ public class Hero : Entity<HeroRace>
             case Weapon weapon:
                 EquipIfBetter(weapon, item => item.Damage, "weapon", "damage");
                 break;
-            case Equipment nonWeapon when nonWeapon is not Weapon:
-                EquipIfBetter(nonWeapon, item => item.Defense, nonWeapon.Type.ToString(), "defense");
+            default:
+                EquipIfBetter(equipment, item => item.Defense, equipment.Type.ToString(), "defense");
                 break;
         }
     }
@@ -78,13 +78,13 @@ public class Hero : Entity<HeroRace>
         string valueName)
         where TEquipment : Equipment
     {
-        var existingEquipment = Equipments
+        var existingEquipment = _equippedEquipments
             .OfType<TEquipment>()
             .FirstOrDefault(item => item.Type == equipment.Type);
 
         if (existingEquipment == null)
         {
-            Equipments.Add(equipment);
+            _equippedEquipments.Add(equipment);
             Console.WriteLine($"Equipped new {equipmentName} with {valueName} {getValue(equipment)}.");
             return;
         }
@@ -93,14 +93,22 @@ public class Hero : Entity<HeroRace>
         var existingValue = getValue(existingEquipment);
         if (newValue > existingValue)
         {
-            Equipments.Remove(existingEquipment);
-            NotUsedEquipments.Add(existingEquipment);
-            Equipments.Add(equipment);
+            _equippedEquipments.Remove(existingEquipment);
+            AddUnequippedEquipment(existingEquipment);
+            _equippedEquipments.Add(equipment);
             Console.WriteLine($"Equipped new {equipmentName} with {valueName} {newValue}.");
             return;
         }
 
-        NotUsedEquipments.Add(equipment);
+        AddUnequippedEquipment(equipment);
         Console.WriteLine($"New {equipmentName} with {valueName} {newValue} is not better than the existing {equipmentName} with {valueName} {existingValue}.");
+    }
+
+    private void AddUnequippedEquipment(Equipment equipment)
+    {
+        if (!_unequippedEquipments.Contains(equipment))
+        {
+            _unequippedEquipments.Add(equipment);
+        }
     }
 }
